@@ -1,36 +1,51 @@
 
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
- <meta charset="UTF-8">
- <title>جاري تحديد الموقع</title>
+  <meta charset="UTF-8">
+  <title>جاري تحديد الموقع</title>
 </head>
 <body>
- <h1>جاري تحديد موقعك...</h1>
- <p>يرجى الانتظار</p>
- <script>
- // استبدل الرابط أدناه بالرابط الخاص بك الذي حصلت عليه من Google
- var scriptUrl = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+  <h1>جاري تحديد موقعك...</h1>
+  <p id="status">يرجى السماح بالوصول إلى الموقع والانتظار...</p>
 
- window.onload = function() {
- navigator.geolocation.getCurrentPosition(
- function(position) {
- var lat = position.coords.latitude;
- var lng = position.coords.longitude;
- 
- // إرسال البيانات للبرنامج
- fetch(scriptUrl, {
- method: 'GET',
- params: { lat: lat, lng: lng }
- });
- 
- alert("تم تحديد الموقع: " + lat + ", " + lng);
- },
- function() {
- alert("تعذر تحديد الموقع");
- }
- );
- };
- </script>
+  <script>
+    var scriptUrl = "https://script.google.com/macros/s/AKfycbyi2-mB72Bz2Xfe4Wajxyre9bEtYU9MkpdetSVqvFlUqqFsKnoBYEzqkxyH1w4AUvkQ/exec";
+
+    window.onload = function() {
+      if (!navigator.geolocation) {
+        document.getElementById("status").textContent = "المتصفح لا يدعم تحديد الموقع.";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          var lat = position.coords.latitude;
+          var lng = position.coords.longitude;
+
+          var formData = new URLSearchParams();
+          formData.append("lat", lat);
+          formData.append("lng", lng);
+
+          fetch(scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            body: formData
+          })
+          .then(function() {
+            document.getElementById("status").textContent = "تم إرسال الموقع بنجاح.";
+            alert("تم تحديد الموقع: " + lat + ", " + lng);
+          })
+          .catch(function(err) {
+            document.getElementById("status").textContent = "تعذر إرسال البيانات: " + err.message;
+          });
+        },
+        function(error) {
+          document.getElementById("status").textContent = "تعذر تحديد الموقع.";
+          alert("تعذر تحديد الموقع: " + error.message);
+        }
+      );
+    };
+  </script>
 </body>
 </html>
